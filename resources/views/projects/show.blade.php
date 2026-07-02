@@ -13,7 +13,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 px-4">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 px-4 space-y-8">
             
             <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/70 rounded-xl shadow-sm overflow-hidden">
                 
@@ -109,7 +109,101 @@
                 </div>
 
             </div>
-            
+
+            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/70 rounded-xl shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                            Miembros del Equipo y Colaboradores
+                        </h2>
+                    </div>
+
+                    @can('manage-members', $project)
+                        <form action="{{ url("projects/{$project->id}/members") }}" method="POST" class="flex flex-col sm:flex-row items-stretch gap-2 bg-gray-50 dark:bg-gray-900/30 p-3 rounded-xl border border-gray-100 dark:border-gray-700/50">
+                            @csrf
+                            <div class="min-w-[200px]">
+                                <select name="user_id" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 text-xs focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="">-- Seleccionar Usuario --</option>
+                                    @foreach($allUsers ?? [] as $availableUser)
+                                        <option value="{{ $availableUser->id }}">{{ $availableUser->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <select name="project_role" class="block w-full rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 text-xs focus:ring-indigo-500 focus:border-indigo-500" required>
+                                    <option value="colaborador" selected>Colaborador</option>
+                                    <option value="lider">Líder Secundario</option>
+                                    <option value="invitado">Invitado</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                                Agregar
+                            </button>
+                        </form>
+                    @endcan
+                </div>
+
+                <div class="border border-gray-100 dark:border-gray-700/60 rounded-xl overflow-hidden">
+                    <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700/60">
+                        <thead class="bg-gray-50 dark:bg-gray-900/40">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Nombre / Email</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Rol de Proyecto</th>
+                                @can('manage-members', $project)
+                                    <th class="px-6 py-3 text-right text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Acciones</th>
+                                @endcan
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700/40">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-semibold text-gray-900 dark:text-white">{{ $project->owner->name ?? 'Creador' }}</div>
+                                    <div class="text-xs text-gray-400 dark:text-gray-500">{{ $project->owner->email ?? '' }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+                                        Propietario / Creador
+                                    </span>
+                                </td>
+                                @can('manage-members', $project)
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-xs font-medium text-gray-400 italic">Inmutable</td>
+                                @endcan
+                            </tr>
+
+                            @foreach($project->users ?? [] as $member)
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ $member->name }}</div>
+                                        <div class="text-xs text-gray-400 dark:text-gray-500">{{ $member->email }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 capitalize">
+                                            {{ $member->pivot->project_role ?? 'colaborador' }}
+                                        </span>
+                                    </td>
+                                    @can('manage-members', $project)
+                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <form action="{{ url("projects/{$project->id}/members/{$member->id}") }}" method="POST" onsubmit="return confirm('¿Remover a este miembro del proyecto?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 font-semibold transition">
+                                                    Remover
+                                                </button>
+                                            </form>
+                                        </td>
+                                    @endcan
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
 </x-app-layout>
