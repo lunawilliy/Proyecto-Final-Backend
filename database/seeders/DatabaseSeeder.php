@@ -2,24 +2,50 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 use Illuminate\Database\Seeder;
+use App\Models\User;
+use App\Models\Project;
+
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
-    {
-        $this->call(RolePermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-    }
+public function run(): void
+{
+
+
+$this->call([
+    RolePermissionSeeder::class
+]);
+
+
+
+$user = User::firstOrCreate([
+
+    'email'=>'admin@gestorpro.com'
+
+], [
+
+    'name'=>'Administrador',
+
+    'password'=>bcrypt('12345678')
+
+]);
+
+
+
+$user->assignRole('admin');
+
+
+
+Project::factory(5)->create();
+
+
+
+}
+
+
+
 }
